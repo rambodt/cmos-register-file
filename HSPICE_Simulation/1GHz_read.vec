@@ -1,0 +1,106 @@
+; 1 GHz functional test (no reset stimulus)
+; Writes change only when clk=0, and are captured on the next clk=1 edge.
+
+radix 1 1 4 4444 4 4 4444 4444
+io    i i i iiii i i oooo oooo
+
+vname    clk
+         + wr_en
+         + wr_addr<[3:0]>
+         + wr_data<[15:0]>
+         + rd_addr_0<[3:0]>
+         + rd_addr_1<[3:0]>
+         + rd_data_0<[15:0]>
+         + rd_data_1<[15:0]>
+
+tunit ns
+tdelay 0.0
+trise  0.01
+tfall  0.01
+vih 1.2
+vil 0
+voh 0.8
+vol 0.4
+
+
+; ------------------------------------------------------------
+; Phase 0: init regs 0..C to 0000 (13 writes)
+; ------------------------------------------------------------
+; t     clk wr_en wr_a wr_data rd_a0 rd_a1  rd_d0 rd_d1
+ 0.0     1    1    0   0000     x     x     xxxx xxxx
+ 0.5     0    1    0   0000     x     x     xxxx xxxx
+
+ 1     1    1    1   0000     x     x     xxxx xxxx
+ 1.5     0    1    1   0000     x     x     xxxx xxxx
+
+ 2.0     1    1    2   0000     x     x     xxxx xxxx
+ 2.5    0    1    2   0000     x     x     xxxx xxxx
+
+ 3.0     1    1    3   0000     x     x     xxxx xxxx
+ 3.5    0    1    3   0000     x     x     xxxx xxxx
+
+ 4.0     1    1    4   0000     x     x     xxxx xxxx
+ 4.5    0    1    4   0000     x     x     xxxx xxxx
+	
+ 5.0     1    1    5   0000     x     x     xxxx xxxx
+ 5.5    0    1    5   0000     x     x     xxxx xxxx
+
+ 6.0     1    1    6   0000     x     x     xxxx xxxx
+ 6.5    0    1    6   0000     x     x     xxxx xxxx
+
+ 7.0     1    1    7   0000     x     x     xxxx xxxx
+ 7.5    0    1    7   0000     x     x     xxxx xxxx
+
+ 8.0     1    1    8   0000     x     x     xxxx xxxx
+ 8.5    0    1    8   0000     x     x     xxxx xxxx
+
+ 9.0     1    1    9   0000     x     x     xxxx xxxx
+ 9.5    0    1    9   0000     x     x     xxxx xxxx
+
+ 10.0     1    1    A   0000     x     x     xxxx xxxx
+ 10.5    0    1    A   0000     x     x     xxxx xxxx
+ 
+ 11.0     1    1    B   0000     x     x     xxxx xxxx
+ 11.5    0    1    B   0000     x     x     xxxx xxxx
+
+ 12.0     1    1    C   0000     x     x     xxxx xxxx
+ 12.5    0    1    C   0000     x     x     xxxx xxxx
+
+; ------------------------------------------------------------
+; Phase 1: real writes (captured on clk rising edge)
+; ------------------------------------------------------------
+ 13.0     1    1    2   DEAD     2     2     DEAD DEAD
+ 13.5    0    1    2   DEAD     2     2     DEAD DEAD
+
+ 14.0     1    1    4   BEEF     4     4     BEEF BEEF
+ 14.5    0    1    4   BEEF     4     4     BEEF BEEF
+
+ 15.0     1    1    6   CODE     6     6     CODE CODE
+ 15.5    0    1    6   CODE     6     6     CODE CODE
+
+16.0     1    1    8   FACE     8     8     FACE FACE
+16.5    0    1    8   FACE     8     8     FACE FACE
+
+; ------------------------------------------------------------
+; Phase 2: reads + validation (wr_en=0)
+; Set rd addrs at clk=0, check outputs at clk=1
+; ------------------------------------------------------------
+17.0     1    0    0   0000     2     4     DEAD BEEF
+17.5    0    0    0   0000     2     4     DEAD BEEF
+
+18.0     1    0    0   0000     4     2     BEEF DEAD
+18.5    0    0    0   0000     4     2     BEEF DEAD
+
+19.0     1    0    0   0000     6     8     CODE FACE
+19.5    0    0    0   0000     6     8     CODE FACE
+
+20.0    1    0    0   0000     8     6     FACE CODE
+20.5   0    0    0   0000     8     6     FACE CODE
+
+; Unwritten addresses should still be 0000 (from init)
+21.0    1    0    0   0000     1     C     0000 0000
+21.5   0    0    0   0000     1     C     0000 0000
+
+; Both ports read same address
+22.0     1    0    0   0000     4     4     BEEF BEEF
+22.5    0    0    0   0000     4     4     BEEF BEEF

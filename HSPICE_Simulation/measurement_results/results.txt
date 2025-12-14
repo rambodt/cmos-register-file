@@ -1,0 +1,5 @@
+"measurements": {
+        "en_deliv_read": "4.184e-11",
+        "en_deliv_write": "4.133e-11",
+        "frequency": "1.0000e+09"
+      }

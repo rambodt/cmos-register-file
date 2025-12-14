@@ -1,0 +1,65 @@
+; i/o
+radix 1 1 4 4444 4 4 4444 4444
+io    i i i iiii i i oooo oooo
+
+
+; i/o
+vname	clk
+      + wr_en
+      + wr_addr<[3:0]>
+      + wr_data<[15:0]>
+      + rd_addr_0<[3:0]>
+      + rd_addr_1<[3:0]>
+      + rd_data_0<[15:0]>
+      + rd_data_1<[15:0]>
+
+; Timing
+tunit ns
+;period 1.0ns
+tdelay 0.0
+trise 0.0
+tfall 0.0
+vih 1.2
+vil 0
+voh 0.8
+vol 0.4
+
+; |t_ns|clk|wr_en|wr_addr|wr_data|rd_addr_0|rd_addr_1|rd_data_0|rd_data_1|
+   00.0  1    1      2     DEAD     2        4           xxxx      xxxx
+
+   00.5  0    1      2     DEAD     2        4           xxxx      xxxx
+   01.0  1    1      2     DEAD     2        4           xxxx      xxxx
+   01.2  1    1      4     BEEF     2        4           xxxx      xxxx
+
+   01.5  0    1      4     BEEF     2        4           xxxx      xxxx
+   02.0  1    1      4     BEEF     2        4           xxxx      xxxx
+   02.2  1    1      6     C0DE     2        4           xxxx      xxxx
+
+   02.5  0    1      6     C0DE     2        4           xxxx      xxxx
+   03.0  1    1      6     C0DE     2        4           xxxx      xxxx
+   03.2  1    1      8     FACE     2        4           xxxx      xxxx
+
+   03.5  0    1      8     FACE     2        4           xxxx      xxxx
+
+; Read back data
+   04.0  1    1      8     FACE     2        4           xxxx      xxxx
+   04.2  1    1      0     1234     2        4           xxxx      xxxx
+
+   04.5  0    1      0     1234     2        4           xxxx      xxxx
+   05.0  1    1      0     1234     2        4           xxxx      xxxx
+
+   05.2  1    1      1     5678     2        4           xxxx      xxxx
+   05.5  0    1      1     5678     2        4           xxxx      xxxx
+   06.0  1    1      1     5678     2        4           xxxx      xxxx
+
+   06.2  1    1      3     89AB     2        4           xxxx      xxxx
+   06.5  0    1      3     89AB     2        4           xxxx      xxxx
+   07.0  1    1      3     89AB     2        4           xxxx      xxxx
+
+   07.2  1    1      5     CDEF     2        4           xxxx      xxxx
+   07.5  0    1      5     CDEF     2        4           xxxx      xxxx
+   08.0  1    1      5     CDEF     2        4           xxxx      xxxx
+
+   08.2  1    1      0     FACE     2        4           xxxx      xxxx
+   08.5  0    0      0     FACE     2        4           xxxx      xxxx
+   09.0  1    0      0     FACE     2        4           xxxx      xxxx
